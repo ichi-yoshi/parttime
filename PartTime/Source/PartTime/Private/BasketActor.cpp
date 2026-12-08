@@ -1,7 +1,6 @@
 #include "BasketActor.h"
 #include "Engine/World.h"
 #include "Components/StaticMeshComponent.h"
-#include "ItemZoneComponent.h"
 
 ABasketActor::ABasketActor()
 {
@@ -115,49 +114,4 @@ void ABasketActor::SetExpectedItemIDs(const TArray<int32>& ItemIDs)
 			ExpectedItemIDs.Add(ID);
 		}
 	}
-}
-
-FBasketCheckResult ABasketActor::CheckBasketContents() const
-{
-	FBasketCheckResult Result;
-
-	// 判定ボックスを検索して取得する(BPでもC++で付けても見つかるように)
-	const UItemZoneComponent* Zone = FindComponentByClass<UItemZoneComponent>();
-	if (Zone == nullptr)
-	{
-		// なかったときの警告ログ
-		UE_LOG(LogTemp, Warning, TEXT("Basket %s has no ItemZoneComponent"), *BasketID);
-		return Result;
-	}
-
-	// IDごとに 予定された個数 ー 実際の個数 を数える。正なら足りない・0なら一致
-	TMap<int32, int32> CountDiff;
-	for (int32 ID : ExpectedItemIDs)
-	{
-		CountDiff.FindOrAdd(ID)++;// 予定された個数を足す
-	}
-
-	for (const AItemActor* Item : Zone->GetItemsInZone())
-	{
-		if (Item) { CountDiff.FindOrAdd(Item->ItemID)--; }// 実際の個数を引く
-	}
-
-	// 残った数から、足りない商品IDを追加する
-	for (const TPair<int32, int32>& Pair : CountDiff)
-	{
-		for (int32 i = 0; i < Pair.Value; ++i)
-		{
-			Result.MissingItemIDs.Add(Pair.Key);
-		}
-
-		// 余分な商品のID
-		for (int32 i = 0; i < -Pair.Value; ++i)
-		{
-			Result.ExtraItemIDs.Add(Pair.Key);
-		}
-	}
-
-	// リストが空なら一致
-	Result.bIsMatch = Result.MissingItemIDs.IsEmpty();
-	return Result;
 }

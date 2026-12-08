@@ -4,7 +4,6 @@
 #include "GameFramework/Actor.h"
 #include "ItemActor.h"
 #include "Model/ItemDataModel.h"
-#include "Model/BasketCheckResultModel.h"
 #include "BasketActor.generated.h"
 
 UCLASS()
@@ -35,13 +34,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Basket")
 	void ClearBasket();
 
+	// 移す先のかごが、商品IDリストを取得するため
+	UFUNCTION(BlueprintPure, Category = "Basket")
+	const TArray<int32>& GetExpectedItemIDs() const { return ExpectedItemIDs; }
+
 	// DBのパターンから予定されている商品リストを設定する
 	UFUNCTION(BlueprintCallable, Category = "Basket")
 	void SetExpectedItemIDs(const TArray<int32>& ItemIDs);
-
-	// ボックス内の商品とDBのパターンを比べる
-	UFUNCTION(BlueprintCallable, Category = "Basket")
-	FBasketCheckResult CheckBasketContents() const;
 
 protected:
 	// バスケットのメッシュコンポーネント

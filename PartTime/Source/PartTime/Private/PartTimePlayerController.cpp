@@ -11,9 +11,9 @@
 #include "ItemInfoWidget.h"
 #include "ItemActor.h"
 #include "BasketActor.h"
+#include "TransferBasketActor.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/Engine.h"
-#include "ItemZoneComponent.h"
 
 void APartTimePlayerController::BeginPlay()
 {
@@ -207,17 +207,14 @@ void APartTimePlayerController::Move(const FInputActionValue& Value)
 
 void APartTimePlayerController::CheckBasket()
 {
-	// ワールド内のすべてのかごを取得する
+	// ワールド内の移し先のかごを取得する
 	TArray<AActor*> FoundBaskets;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ABasketActor::StaticClass(), FoundBaskets);
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ATransferBasketActor::StaticClass(), FoundBaskets);
 
 	for (AActor* Actor : FoundBaskets)
 	{
-		ABasketActor* Basket = Cast<ABasketActor>(Actor);
+		ATransferBasketActor* Basket = Cast<ATransferBasketActor>(Actor);
 		if (Basket == nullptr) { continue; }
-
-		// 判定用ボックスが付いているかごのみチェックする
-		if (Basket->FindComponentByClass<UItemZoneComponent>() == nullptr) { continue; }
 
 		const FBasketCheckResult Result = Basket->CheckBasketContents();
 
@@ -229,8 +226,9 @@ void APartTimePlayerController::CheckBasket()
 		}
 
 		// かごのID、一致しているか、足りない商品IDのリスト
+		const FString BasketID = Basket->SourceBasket ? Basket->SourceBasket->BasketID : TEXT("None");
 		const FString Message = FString::Printf(TEXT("Basket %s : %s Missing[%s]"),
-			*Basket->BasketID,
+			*BasketID,
 			Result.bIsMatch ? TEXT("Match") : TEXT("MissMatch"),
 			*FString::Join(MissingStrings, TEXT(", "))// Joinで配列の要素の間にカンマを入れて文字列にする
 		);
