@@ -3,6 +3,7 @@
 #include "ItemDataTable.h"
 #include "ItemActor.h"
 #include "BasketActor.h"
+#include "BasketSpawner.h"
 
 void APartTimeGameMode::BeginPlay()
 {
@@ -68,6 +69,17 @@ void APartTimeGameMode::BeginPlay()
 
 				BasketActor->SpawnItemsInBasket(TargetItems);
 			}
+		}
+	}
+
+	TArray<AActor*> FoundSpawners;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ABasketSpawner::StaticClass(), FoundSpawners);
+	for(AActor* Actor : FoundSpawners)
+	{
+		if(ABasketSpawner* BasketSpawner = Cast<ABasketSpawner>(Actor))
+		{
+			// スポナーにバスケットを生成させる
+			BasketSpawner->SpawnBasket();
 		}
 	}
 }
