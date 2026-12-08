@@ -56,6 +56,9 @@ void APartTimeGameMode::BeginPlay()
 		{
 			if(const TArray<int32>* FoundItemIDs = ItemPatternDataMap.Find(BasketActor->BasketID))
 			{
+				// DBのパターンをかごに保存する
+				BasketActor->SetExpectedItemIDs(*FoundItemIDs);
+
 				// IDの配列を FItemData の配列に変換して渡す
 				TArray<FItemData> TargetItems;
 				for(int32 ID : *FoundItemIDs)

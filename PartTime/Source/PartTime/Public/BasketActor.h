@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "ItemActor.h"
 #include "Model/ItemDataModel.h"
+#include "Model/BasketCheckResultModel.h"
 #include "BasketActor.generated.h"
 
 UCLASS()
@@ -34,6 +35,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Basket")
 	void ClearBasket();
 
+	// DBのパターンから予定されている商品リストを設定する
+	UFUNCTION(BlueprintCallable, Category = "Basket")
+	void SetExpectedItemIDs(const TArray<int32>& ItemIDs);
+
+	// ボックス内の商品とDBのパターンを比べる
+	UFUNCTION(BlueprintCallable, Category = "Basket")
+	FBasketCheckResult CheckBasketContents() const;
+
 protected:
 	// バスケットのメッシュコンポーネント
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Basket")
@@ -42,6 +51,10 @@ protected:
 	// アイテムを配置するためのスロットコンポーネントの配列
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Basket")
 	TArray<USceneComponent*> ItemSlots;
+
+	// DBのパターンから作った、予定されている商品IDリスト
+	UPROPERTY(VisibleAnyWhere, BlueprintReadOnly, Category = "Basket")
+	TArray<int32> ExpectedItemIDs;
 private:
 	// スポーンしたアイテムアクターのリスト
 	UPROPERTY()

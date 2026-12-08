@@ -10,6 +10,10 @@
 #include "GameFramework/Pawn.h"
 #include "ItemInfoWidget.h"
 #include "ItemActor.h"
+#include "BasketActor.h"
+#include "Kismet/GameplayStatics.h"
+#include "Engine/Engine.h"
+#include "ItemZoneComponent.h"
 
 void APartTimePlayerController::BeginPlay()
 {
@@ -88,6 +92,12 @@ void APartTimePlayerController::SetupInputComponent()
 		if (MoveAction)
 		{
 			EnhancedInput->BindAction(MoveAction, ETriggerEvent::Triggered, this, &APartTimePlayerController::Move);
+		}
+
+		// かごの中身判定（テスト用）
+		if (CheckBasketAction)
+		{
+			EnhancedInput->BindAction(CheckBasketAction, ETriggerEvent::Started, this, &APartTimePlayerController::CheckBasket);
 		}
 	}
 }
@@ -193,4 +203,44 @@ void APartTimePlayerController::Move(const FInputActionValue& Value)
 	// 移動方向を渡すと、CharacterMovementが速度を計算して動かす
 	ControlledPawn->AddMovementInput(Forward, MoveAxis.Y);
 	ControlledPawn->AddMovementInput(Right, MoveAxis.X);
+}
+
+void APartTimePlayerController::CheckBasket()
+{
+	// ワールド内のすべてのかごを取得する
+	TArray<AActor*> FoundBaskets;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ABasketActor::StaticClass(), FoundBaskets);
+
+	for (AActor* Actor : FoundBaskets)
+	{
+		ABasketActor* Basket = Cast<ABasketActor>(Actor);
+		if (Basket == nullptr) { continue; }
+
+		// 判定用ボックスが付いているかごのみチェックする
+		if (Basket->FindComponentByClass<UItemZoneComponent>() == nullptr) { continue; }
+
+		const FBasketCheckResult Result = Basket->CheckBasketContents();
+
+		// 足りない商品IDを文字列に変換する
+		TArray<FString> MissingStrings;
+		for (int32 ID : Result.MissingItemIDs)
+		{
+			MissingStrings.Add(FString::FromInt(ID));
+		}
+
+		// かごのID、一致しているか、足りない商品IDのリスト
+		const FString Message = FString::Printf(TEXT("Basket %s : %s Missing[%s]"),
+			*Basket->BasketID,
+			Result.bIsMatch ? TEXT("Match") : TEXT("MissMatch"),
+			*FString::Join(MissingStrings, TEXT(", "))// Joinで配列の要素の間にカンマを入れて文字列にする
+		);
+
+		// 出力ログと画面に表示
+		UE_LOG(LogTemp, Log, TEXT("%s"), *Message);
+		if (GEngine)
+		{
+			// 5秒間、一致なら緑
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, Result.bIsMatch ? FColor::Green : FColor::Red, Message);
+		}
+	}
 }

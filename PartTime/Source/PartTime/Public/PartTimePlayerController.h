@@ -56,6 +56,10 @@ private:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UInputAction> MoveAction = nullptr;
 
+	// かごの中身判定（テスト用）
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UInputAction> CheckBasketAction = nullptr;
+
 	// ウィジェットクラス
 	// クロスヘア
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Crosshair", meta = (AllowPrivateAccess = "true"))
@@ -96,4 +100,5 @@ private:
 	void RotateStarted();
 	void RotateCompleted();
 	void Move(const FInputActionValue& Value);
+	void CheckBasket();
 };
