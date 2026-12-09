@@ -14,6 +14,7 @@
 #include "TransferBasketActor.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/Engine.h"
+#include "PartTimeGameMode.h"
 
 void APartTimePlayerController::BeginPlay()
 {
@@ -52,6 +53,15 @@ void APartTimePlayerController::BeginPlay()
 				ItemInfoWidget->AddToViewport();
 			}
 		}	
+
+		// リトライ後にUI用の入力設定が残らないようにゲーム用に戻す
+		SetInputMode(FInputModeGameOnly());
+		bShowMouseCursor = false;
+
+		if (APartTimeGameMode* GameMode = GetWorld()->GetAuthGameMode<APartTimeGameMode>())
+		{
+			GameMode->OnGameOver.AddDynamic(this, &APartTimePlayerController::HandleGameOver);
+		}
 	}
 }
 
@@ -241,4 +251,33 @@ void APartTimePlayerController::CheckBasket()
 			GEngine->AddOnScreenDebugMessage(-1, 5.0f, Result.bIsMatch ? FColor::Green : FColor::Red, Message);
 		}
 	}
+}
+
+void APartTimePlayerController::HandleGameOver()
+{
+	// 掴んでいる商品を離す
+	if (UGrabberComponent* Grabber = GetGrabber()) { Grabber->Release(); }
+
+	// ゲームオーバー画面を表示
+	if (GameOverWidgetClass)
+	{
+		GameOverWidget = CreateWidget<UUserWidget>(this, GameOverWidgetClass);
+		if (GameOverWidget) { GameOverWidget->AddToViewport(); }
+	}
+
+	// UIだけ操作できるようにして、ゲームを止める
+	FInputModeUIOnly InputMode;
+	if (GameOverWidget)
+	{
+		InputMode.SetWidgetToFocus(GameOverWidget->TakeWidget());
+	}
+	SetInputMode(InputMode);
+	bShowMouseCursor = true;
+	SetPause(true);
+}
+
+void APartTimePlayerController::RetryLevel()
+{
+	// 現在のレベルをリロードする
+	UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)));
 }

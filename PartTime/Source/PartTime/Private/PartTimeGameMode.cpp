@@ -74,3 +74,14 @@ void APartTimeGameMode::BeginPlay()
 		}
 	}
 }
+
+void APartTimeGameMode::NotifyItemDropped(AItemActor* DroppedItem)
+{
+	if (bIsGameOver) { return; }
+	// ゲーム開始直後の一定時間は落下判定を無視する
+	if (GetWorld()->GetTimeSeconds() < DropCheckGraceSeconds) { return; }
+
+	bIsGameOver = true;
+	UE_LOG(LogTemp, Log, TEXT("GameOver: %s dropped"), *GetNameSafe(DroppedItem));
+	OnGameOver.Broadcast();
+}
