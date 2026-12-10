@@ -31,6 +31,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Basket")
 	FBasketCheckResult CheckBasketContents() const;
 
+	// 範囲内の商品をすべて消す
+	UFUNCTION(BlueprintCallable, Category = "Basket")
+	void ClearItemsInZone();
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Basket")
 	TObjectPtr<UStaticMeshComponent> BasketMesh;
@@ -38,5 +42,4 @@ protected:
 	// 判定範囲。C++で必ずつける
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Basket")
 	TObjectPtr<UItemZoneComponent> ItemZone;
-public:	
 };

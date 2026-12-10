@@ -251,6 +251,12 @@ void APartTimePlayerController::CheckBasket()
 			// 5秒間、一致なら緑
 			GEngine->AddOnScreenDebugMessage(-1, 5.0f, Result.bIsMatch ? FColor::Green : FColor::Red, Message);
 		}
+
+		// 一致していたら、かごの中身を消す
+		if (Result.bIsMatch)
+		{
+			Basket->ClearItemsInZone();
+		}
 	}
 }
 

@@ -62,3 +62,10 @@ FBasketCheckResult ATransferBasketActor::CheckBasketContents() const
 	return Result;
 }
 
+void ATransferBasketActor::ClearItemsInZone()
+{
+	for (AItemActor* Item : ItemZone->GetItemsInZone())
+	{
+		if (Item) { Item->Destroy(); }
+	}
+}
