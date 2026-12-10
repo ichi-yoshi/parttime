@@ -42,6 +42,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Basket")
 	void SetExpectedItemIDs(const TArray<int32>& ItemIDs);
 
+	// (EndPlayとは、アクターがゲームワールドから削除されるときに呼ばれる関数です。)
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
 protected:
 	// バスケットのメッシュコンポーネント
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Basket")

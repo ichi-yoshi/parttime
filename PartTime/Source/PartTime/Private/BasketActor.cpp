@@ -115,3 +115,14 @@ void ABasketActor::SetExpectedItemIDs(const TArray<int32>& ItemIDs)
 		}
 	}
 }
+
+void ABasketActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	// Destroyされたときに商品も消す
+	if (EndPlayReason == EEndPlayReason::Destroyed)
+	{
+		ClearBasket();
+	}
+
+	Super::EndPlay(EndPlayReason);
+}

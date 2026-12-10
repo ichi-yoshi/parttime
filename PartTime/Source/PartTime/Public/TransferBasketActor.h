@@ -11,6 +11,10 @@ class ABasketActor;
 class UItemZoneComponent;
 class UStaticMeshComponent;
 
+// 一致してかごを片付け終わったときの通知。BPでも受け取れるようにDynamic
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnBasketCompoleted,
+	ATransferBasketActor*, TransferBasket, const FString&, CompletedBasketID);
+
 /**
  * 商品を移すためのかご。範囲内の商品と、元のかごのDBパターンを比べる
  */
@@ -34,6 +38,17 @@ public:
 	// 範囲内の商品をすべて消す
 	UFUNCTION(BlueprintCallable, Category = "Basket")
 	void ClearItemsInZone();
+
+	// 判定し、一致していれば中身と元のかごを消して通知する
+	UFUNCTION(BlueprintCallable, Category = "Basket")
+	FBasketCheckResult SubmitBasket();
+
+	// 元のかごを設定する。スポーンしたときに呼ぶ
+	UFUNCTION(BlueprintCallable, Category = "Basket")
+	void SetSourceBasket(ABasketActor* NewBasket) { SourceBasket = NewBasket; }
+
+	UPROPERTY(BlueprintAssignable, Category = "Basket")
+	FOnBasketCompoleted OnBasketCompleted;
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Basket")
