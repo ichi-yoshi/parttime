@@ -34,6 +34,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Basket")
 	void ClearBasket();
 
+	// 移す先のかごが、商品IDリストを取得するため
+	UFUNCTION(BlueprintPure, Category = "Basket")
+	const TArray<int32>& GetExpectedItemIDs() const { return ExpectedItemIDs; }
+
+	// DBのパターンから予定されている商品リストを設定する
+	UFUNCTION(BlueprintCallable, Category = "Basket")
+	void SetExpectedItemIDs(const TArray<int32>& ItemIDs);
+
 protected:
 	// バスケットのメッシュコンポーネント
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Basket")
@@ -42,6 +50,10 @@ protected:
 	// アイテムを配置するためのスロットコンポーネントの配列
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Basket")
 	TArray<USceneComponent*> ItemSlots;
+
+	// DBのパターンから作った、予定されている商品IDリスト
+	UPROPERTY(VisibleAnyWhere, BlueprintReadOnly, Category = "Basket")
+	TArray<int32> ExpectedItemIDs;
 private:
 	// スポーンしたアイテムアクターのリスト
 	UPROPERTY()

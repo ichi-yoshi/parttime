@@ -38,6 +38,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Item")
 	bool IsHeld() const { return bIsHeld; }
 
+protected:
+	virtual void BeginPlay() override;
+
+	// KillZより下に落ちた時に呼ばれる。床をすり抜けたとき用
+	virtual void FellOutOfWorld(const UDamageType& DmgType) override;
+
 private:
 	// 商品の見た目・物理・コリジョンを担当するメッシュ(ルートコンポーネント)
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Item", meta = (AllowPrivateAccess = "true"))
@@ -45,4 +51,12 @@ private:
 
 	// プレイヤーに掴まれているか。カゴ判定で掴み中の商品を除くために使用
 	bool bIsHeld = false;
+
+	// メッシュが何かにぶつかったときに呼ばれる
+	UFUNCTION()
+	void OnMeshHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherCompo,
+		FVector NormalImpulse, const FHitResult& Hit);
+
+	// 床に落ちたことをGameModeに伝える
+	void NotifyDropped();
 };

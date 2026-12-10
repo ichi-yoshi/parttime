@@ -10,6 +10,11 @@
 #include "GameFramework/Pawn.h"
 #include "ItemInfoWidget.h"
 #include "ItemActor.h"
+#include "BasketActor.h"
+#include "TransferBasketActor.h"
+#include "Kismet/GameplayStatics.h"
+#include "Engine/Engine.h"
+#include "PartTimeGameMode.h"
 
 void APartTimePlayerController::BeginPlay()
 {
@@ -48,6 +53,15 @@ void APartTimePlayerController::BeginPlay()
 				ItemInfoWidget->AddToViewport();
 			}
 		}	
+
+		// リトライ後にUI用の入力設定が残らないようにゲーム用に戻す
+		SetInputMode(FInputModeGameOnly());
+		bShowMouseCursor = false;
+
+		if (APartTimeGameMode* GameMode = GetWorld()->GetAuthGameMode<APartTimeGameMode>())
+		{
+			GameMode->OnGameOver.AddDynamic(this, &APartTimePlayerController::HandleGameOver);
+		}
 	}
 }
 
@@ -88,6 +102,12 @@ void APartTimePlayerController::SetupInputComponent()
 		if (MoveAction)
 		{
 			EnhancedInput->BindAction(MoveAction, ETriggerEvent::Triggered, this, &APartTimePlayerController::Move);
+		}
+
+		// かごの中身判定（テスト用）
+		if (CheckBasketAction)
+		{
+			EnhancedInput->BindAction(CheckBasketAction, ETriggerEvent::Started, this, &APartTimePlayerController::CheckBasket);
 		}
 	}
 }
@@ -193,4 +213,71 @@ void APartTimePlayerController::Move(const FInputActionValue& Value)
 	// 移動方向を渡すと、CharacterMovementが速度を計算して動かす
 	ControlledPawn->AddMovementInput(Forward, MoveAxis.Y);
 	ControlledPawn->AddMovementInput(Right, MoveAxis.X);
+}
+
+void APartTimePlayerController::CheckBasket()
+{
+	// ワールド内の移し先のかごを取得する
+	TArray<AActor*> FoundBaskets;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ATransferBasketActor::StaticClass(), FoundBaskets);
+
+	for (AActor* Actor : FoundBaskets)
+	{
+		ATransferBasketActor* Basket = Cast<ATransferBasketActor>(Actor);
+		if (Basket == nullptr) { continue; }
+
+		const FBasketCheckResult Result = Basket->CheckBasketContents();
+
+		// 足りない商品IDを文字列に変換する
+		TArray<FString> MissingStrings;
+		for (int32 ID : Result.MissingItemIDs)
+		{
+			MissingStrings.Add(FString::FromInt(ID));
+		}
+
+		// かごのID、一致しているか、足りない商品IDのリスト
+		const FString BasketID = Basket->SourceBasket ? Basket->SourceBasket->BasketID : TEXT("None");
+		const FString Message = FString::Printf(TEXT("Basket %s : %s Missing[%s]"),
+			*BasketID,
+			Result.bIsMatch ? TEXT("Match") : TEXT("MissMatch"),
+			*FString::Join(MissingStrings, TEXT(", "))// Joinで配列の要素の間にカンマを入れて文字列にする
+		);
+
+		// 出力ログと画面に表示
+		UE_LOG(LogTemp, Log, TEXT("%s"), *Message);
+		if (GEngine)
+		{
+			// 5秒間、一致なら緑
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, Result.bIsMatch ? FColor::Green : FColor::Red, Message);
+		}
+	}
+}
+
+void APartTimePlayerController::HandleGameOver()
+{
+	// 掴んでいる商品を離す
+	if (UGrabberComponent* Grabber = GetGrabber()) { Grabber->Release(); }
+
+	// ゲームオーバー画面を表示
+	if (GameOverWidgetClass)
+	{
+		GameOverWidget = CreateWidget<UUserWidget>(this, GameOverWidgetClass);
+		if (GameOverWidget) { GameOverWidget->AddToViewport(); }
+	}
+
+	// UIだけ操作できるようにして、ゲームを止める
+	FInputModeUIOnly InputMode;
+	if (GameOverWidget)
+	{
+		InputMode.SetWidgetToFocus(GameOverWidget->TakeWidget());
+	}
+	SetInputMode(InputMode);
+	bShowMouseCursor = true;
+	SetPause(true);
+}
+
+void APartTimePlayerController::RetryLevel()
+{
+	// 現在のレベルをリロードする
+	UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)));
 }

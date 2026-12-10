@@ -1,0 +1,6 @@
+# テキストは自動判定し、リポジトリ内は LF で保存する
+* text=auto
+
+# UE のアセットは改行の変換をしない
+*.uasset binary
+*.umap binary

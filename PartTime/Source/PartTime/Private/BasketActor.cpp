@@ -101,3 +101,17 @@ void ABasketActor::SpawnItemsInBasket(const TArray<FItemData>& ItemsToSpawn)
 		}
 	}
 }
+
+void ABasketActor::SetExpectedItemIDs(const TArray<int32>& ItemIDs)
+{
+	ExpectedItemIDs.Reset();
+
+	for (int32 ID : ItemIDs)
+	{
+		// 0は空き枠
+		if (ID > 0)
+		{
+			ExpectedItemIDs.Add(ID);
+		}
+	}
+}
