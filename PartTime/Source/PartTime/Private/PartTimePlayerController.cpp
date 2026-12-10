@@ -167,8 +167,9 @@ void APartTimePlayerController::Look(const FInputActionValue& Value)
 		return;
 	}
 
-	AddYawInput(LookAxis.X);
-	AddPitchInput(LookAxis.Y);
+	// 感度を掛けて、視点を回転させる
+	AddYawInput(LookAxis.X * LookSensitivity);
+	AddPitchInput(LookAxis.Y * LookSensitivity);
 }
 
 void APartTimePlayerController::RotateStarted()
@@ -226,7 +227,7 @@ void APartTimePlayerController::CheckBasket()
 		ATransferBasketActor* Basket = Cast<ATransferBasketActor>(Actor);
 		if (Basket == nullptr) { continue; }
 
-		const FBasketCheckResult Result = Basket->CheckBasketContents();
+		const FBasketCheckResult Result = Basket->SubmitBasket();
 
 		// 足りない商品IDを文字列に変換する
 		TArray<FString> MissingStrings;

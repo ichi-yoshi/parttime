@@ -62,3 +62,26 @@ FBasketCheckResult ATransferBasketActor::CheckBasketContents() const
 	return Result;
 }
 
+void ATransferBasketActor::ClearItemsInZone()
+{
+	for (AItemActor* Item : ItemZone->GetItemsInZone())
+	{
+		if (Item) { Item->Destroy(); }
+	}
+}
+
+FBasketCheckResult ATransferBasketActor::SubmitBasket()
+{
+	const FBasketCheckResult Result = CheckBasketContents();
+	if (!Result.bIsMatch || !IsValid(SourceBasket)) { return Result; }
+
+	ClearItemsInZone();
+
+	// かごを消す前に情報をコピーしておく
+	const FString CompletedID = SourceBasket->BasketID;
+	SourceBasket->Destroy();
+	SourceBasket = nullptr;
+
+	OnBasketCompleted.Broadcast(this, CompletedID);
+	return Result;
+}
