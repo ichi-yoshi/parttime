@@ -4,10 +4,15 @@
 #include "GameFramework/GameModeBase.h"
 #include "Model/ItemDataModel.h"
 #include "Model/ItemPatternModel.h"
+#include "Model/BasketCheckResultModel.h"
 #include "PartTimeGameMode.generated.h"
 
 class AItemActor;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnGameOver);
+
+class ATransferBasketActor;
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnOrderCompleted,
+	ATransferBasketActor*, TransferBasket, const FString&, CompletedBasketID);
 
 UCLASS()
 class PARTTIME_API APartTimeGameMode : public AGameModeBase
@@ -32,6 +37,10 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "GameOver")
 	FOnGameOver OnGameOver;
 
+	void NotifyBasketCompleted(ATransferBasketActor* TransferBasket, const FBasketCheckResult& Result);
+	UPROPERTY(BlueprintAssignable, Category = "Order")
+	FOnOrderCompleted OnOrderCompleted;
+
 private:
 	// 一度ゲームオーバーになったら、以降の通知は無視する
 	bool bIsGameOver = false;
@@ -39,4 +48,7 @@ private:
 	// 開始直後、商品の落下判定をしない秒数
 	UPROPERTY(EditAnywhere, Category = "GameOver", meta = (AllowPrivateAccess = true))
 	float DropCheckGraceSeconds = 1.0f;
+
+	// 次のバスケットをスポナーに生成させて、設定する
+	void SpawnNextBasket(ATransferBasketActor* TransferBasket);
 };

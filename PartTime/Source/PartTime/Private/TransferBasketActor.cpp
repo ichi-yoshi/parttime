@@ -6,6 +6,7 @@
 #include "BasketActor.h"
 #include "ItemActor.h"
 #include "ItemZoneComponent.h"
+#include "PartTimeGameMode.h"
 
 // Sets default values
 ATransferBasketActor::ATransferBasketActor()
@@ -75,13 +76,13 @@ FBasketCheckResult ATransferBasketActor::SubmitBasket()
 	const FBasketCheckResult Result = CheckBasketContents();
 	if (!Result.bIsMatch || !IsValid(SourceBasket)) { return Result; }
 
+	// 自分の中身だけを消して、その後はGameModeに通知する
 	ClearItemsInZone();
 
-	// かごを消す前に情報をコピーしておく
-	const FString CompletedID = SourceBasket->BasketID;
-	SourceBasket->Destroy();
-	SourceBasket = nullptr;
+	if (APartTimeGameMode* GameMode = GetWorld()->GetAuthGameMode<APartTimeGameMode>())
+	{
+		GameMode->NotifyBasketCompleted(this, Result);
+	}
 
-	OnBasketCompleted.Broadcast(this, CompletedID);
 	return Result;
 }
