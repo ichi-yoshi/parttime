@@ -42,7 +42,6 @@ private:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UInputMappingContext> InputMappingContext = nullptr;
 	
-
 	// インプットアクション
 	// グラブ
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
@@ -79,7 +78,6 @@ private:
 	UPROPERTY()
 	TObjectPtr<UItemInfoWidget> ItemInfoWidget = nullptr;
 
-
 	// 視点調整用
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Camera", meta = (AllowPrivateAccess = "true"))
 	float InitialPitch = -35.0f;
@@ -88,10 +86,12 @@ private:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Camera", meta = (AllowPrivateAccess = "true"))
 	float MaxPitch = -10.0f;
 
-
 	// 回転用
 	bool bRotateHeld = false;// 右クリック押しているか
 
+	// 視点移動の感度。商品の回転に影響しない
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input", meta = (AllowPrivateAccess = "true", ClampMin = "0.01"))
+	float LookSensitivity = 1.0f;
 
 	// 操作中PawnからGrabberを探す。見つからなければnullptr
 	UGrabberComponent* GetGrabber() const;

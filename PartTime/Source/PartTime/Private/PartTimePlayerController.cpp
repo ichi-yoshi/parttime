@@ -167,8 +167,9 @@ void APartTimePlayerController::Look(const FInputActionValue& Value)
 		return;
 	}
 
-	AddYawInput(LookAxis.X);
-	AddPitchInput(LookAxis.Y);
+	// 感度を掛けて、視点を回転させる
+	AddYawInput(LookAxis.X * LookSensitivity);
+	AddPitchInput(LookAxis.Y * LookSensitivity);
 }
 
 void APartTimePlayerController::RotateStarted()
