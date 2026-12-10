@@ -28,6 +28,10 @@ public:
 	UFUNCTION()
 	void HandleHeldItemChanged(AItemActor* HeldItem);
 
+	// リトライ画面のボタンから呼ぶ
+	UFUNCTION(BlueprintCallable, Category = "GameOver")
+	void RetryLevel();
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;
@@ -55,6 +59,10 @@ private:
 	// 移動
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UInputAction> MoveAction = nullptr;
+
+	// かごの中身判定（テスト用）
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UInputAction> CheckBasketAction = nullptr;
 
 	// ウィジェットクラス
 	// クロスヘア
@@ -96,4 +104,14 @@ private:
 	void RotateStarted();
 	void RotateCompleted();
 	void Move(const FInputActionValue& Value);
+	void CheckBasket();
+
+	UFUNCTION()
+	void HandleGameOver();
+
+	// ゲームオーバー画面
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "GameOver", meta = (AllowPrivateAccess = "true"))
+	TSubclassOf<UUserWidget> GameOverWidgetClass = nullptr;
+	UPROPERTY()
+	TObjectPtr<UUserWidget> GameOverWidget = nullptr;
 };

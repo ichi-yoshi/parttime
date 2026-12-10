@@ -57,6 +57,9 @@ void APartTimeGameMode::BeginPlay()
 		{
 			if(const TArray<int32>* FoundItemIDs = ItemPatternDataMap.Find(BasketActor->BasketID))
 			{
+				// DBのパターンをかごに保存する
+				BasketActor->SetExpectedItemIDs(*FoundItemIDs);
+
 				// IDの配列を FItemData の配列に変換して渡す
 				TArray<FItemData> TargetItems;
 				for(int32 ID : *FoundItemIDs)
@@ -82,4 +85,15 @@ void APartTimeGameMode::BeginPlay()
 			BasketSpawner->SpawnBasket();
 		}
 	}
+}
+
+void APartTimeGameMode::NotifyItemDropped(AItemActor* DroppedItem)
+{
+	if (bIsGameOver) { return; }
+	// ゲーム開始直後の一定時間は落下判定を無視する
+	if (GetWorld()->GetTimeSeconds() < DropCheckGraceSeconds) { return; }
+
+	bIsGameOver = true;
+	UE_LOG(LogTemp, Log, TEXT("GameOver: %s dropped"), *GetNameSafe(DroppedItem));
+	OnGameOver.Broadcast();
 }
