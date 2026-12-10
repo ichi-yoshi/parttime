@@ -12,7 +12,7 @@ class UItemZoneComponent;
 class UStaticMeshComponent;
 
 // 一致してかごを片付け終わったときの通知。BPでも受け取れるようにDynamic
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnBasketCompoleted,
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnBasketCompleted,
 	ATransferBasketActor*, TransferBasket, const FString&, CompletedBasketID);
 
 /**
@@ -48,7 +48,7 @@ public:
 	void SetSourceBasket(ABasketActor* NewBasket) { SourceBasket = NewBasket; }
 
 	UPROPERTY(BlueprintAssignable, Category = "Basket")
-	FOnBasketCompoleted OnBasketCompleted;
+	FOnBasketCompleted OnBasketCompleted;
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Basket")
