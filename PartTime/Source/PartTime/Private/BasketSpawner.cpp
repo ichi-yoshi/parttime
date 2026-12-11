@@ -10,66 +10,58 @@ ABasketSpawner::ABasketSpawner()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 }
 
-void ABasketSpawner::SpawnBasket()
+ABasketActor* ABasketSpawner::SpawnBasket()
 {
-	if(IsValid(CurrentBasket) || !BasketIDSquence.IsValidIndex(CurrentIndex))
+	// 前のかごが残っている
+	if (IsValid(CurrentBasket)) { return nullptr; }
+
+	// 順番リストを最後まで出し終えた
+	if (!BasketIDSquence.IsValidIndex(CurrentIndex))
 	{
-		if(!BasketIDSquence.IsValidIndex(CurrentIndex))
-		{
-			UE_LOG(LogTemp, Warning, TEXT("complete: %d"), CurrentIndex);
-		}
-		return;
+		UE_LOG(LogTemp, Warning, TEXT("complete: %d"), CurrentIndex);
+		return nullptr;
 	}
 
 	UWorld* World = GetWorld();
-	if(!World || !BasketClass)
-	{
-		return;
-	}
+	if(!World || !BasketClass) { return nullptr; }
+
+	APartTimeGameMode* GameMode = World->GetAuthGameMode<APartTimeGameMode>();
+	if (!GameMode) { return nullptr; }
 
 	// 次に生成するバスケットのIDを取得
-	FString NextBasketID = BasketIDSquence[CurrentIndex];
+	const FString NextBasketID = BasketIDSquence[CurrentIndex];
 	CurrentIndex++;
 
-	FTransform SpawnTransform = GetActorTransform();
-	ABasketActor* NewBasket = World->SpawnActorDeferred<ABasketActor>(BasketClass, SpawnTransform, this);
-
-	if(NewBasket)
+	const TArray<int32>* FoundItemIDs = GameMode->ItemPatternDataMap.Find(NextBasketID);
+	if (!FoundItemIDs)
 	{
-		NewBasket->BasketID = NextBasketID;
-		NewBasket->FinishSpawning(SpawnTransform);
+		UE_LOG(LogTemp, Warning, TEXT("No pattern for BasketID: %s"), *NextBasketID);
+		return nullptr;
+	}
 
-		CurrentBasket = NewBasket;
+	const FTransform SpawnTransform = GetActorTransform();
+	ABasketActor* NewBasket = World->SpawnActorDeferred<ABasketActor>(BasketClass, SpawnTransform, this);
+	if (!NewBasket) { return nullptr; }
 
-		// バスケットが破壊されたときに通知を受け取るためのデリゲートを登録
-		CurrentBasket->OnDestroyed.AddDynamic(this, &ABasketSpawner::OnCurrentBasketDestroyed);
+	NewBasket->BasketID = NextBasketID;
+	NewBasket->FinishSpawning(SpawnTransform);
+	CurrentBasket = NewBasket;
 
-		if(APartTimeGameMode* GameMode = World->GetAuthGameMode<APartTimeGameMode>())
+	NewBasket->SetExpectedItemIDs(*FoundItemIDs);
+
+	TArray<FItemData> TargetItems;
+	for (int32 ID : *FoundItemIDs)
+	{
+		if (const FItemData* Data = GameMode->ItemDataMap.Find(ID))
 		{
-			if(const TArray<int32>* FoundItemIDs = GameMode->ItemPatternDataMap.Find(NextBasketID))
-			{
-				TArray<FItemData> TargetItems;
-				for(int32 ID : *FoundItemIDs)
-				{
-					if(const FItemData* Data = GameMode->ItemDataMap.Find(ID))
-					{
-						TargetItems.Add(*Data);
-					}
-					else 
-					{
-						TargetItems.Add(FItemData());
-					}
-				}
-				NewBasket->SpawnItemsInBasket(TargetItems);
-			}
+			TargetItems.Add(*Data);
+		}
+		else
+		{
+			TargetItems.Add(FItemData());
 		}
 	}
-}
+	NewBasket->SpawnItemsInBasket(TargetItems);
 
-void ABasketSpawner::OnCurrentBasketDestroyed(AActor* DestroyedActor)
-{
-	CurrentBasket = nullptr;
-
-	// 次のバスケットを生成
-	SpawnBasket();
+	return NewBasket;
 }

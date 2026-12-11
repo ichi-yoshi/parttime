@@ -6,6 +6,7 @@
 #include "BasketActor.h"
 #include "ItemActor.h"
 #include "ItemZoneComponent.h"
+#include "PartTimeGameMode.h"
 
 // Sets default values
 ATransferBasketActor::ATransferBasketActor()
@@ -62,3 +63,26 @@ FBasketCheckResult ATransferBasketActor::CheckBasketContents() const
 	return Result;
 }
 
+void ATransferBasketActor::ClearItemsInZone()
+{
+	for (AItemActor* Item : ItemZone->GetItemsInZone())
+	{
+		if (Item) { Item->Destroy(); }
+	}
+}
+
+FBasketCheckResult ATransferBasketActor::SubmitBasket()
+{
+	const FBasketCheckResult Result = CheckBasketContents();
+	if (!Result.bIsMatch || !IsValid(SourceBasket)) { return Result; }
+
+	// 自分の中身だけを消して、その後はGameModeに通知する
+	ClearItemsInZone();
+
+	if (APartTimeGameMode* GameMode = GetWorld()->GetAuthGameMode<APartTimeGameMode>())
+	{
+		GameMode->NotifyBasketCompleted(this, Result);
+	}
+
+	return Result;
+}

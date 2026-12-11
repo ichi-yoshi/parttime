@@ -4,6 +4,7 @@
 #include "ItemActor.h"
 #include "BasketActor.h"
 #include "BasketSpawner.h"
+#include "TransferBasketActor.h"
 
 void APartTimeGameMode::BeginPlay()
 {
@@ -75,14 +76,14 @@ void APartTimeGameMode::BeginPlay()
 		}
 	}
 
-	TArray<AActor*> FoundSpawners;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ABasketSpawner::StaticClass(), FoundSpawners);
-	for(AActor* Actor : FoundSpawners)
+	// 移し先のかごを回してSpawnNextBasketを呼ぶ
+	TArray<AActor*> FoundTransferBaskets;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ATransferBasketActor::StaticClass(), FoundTransferBaskets);
+	for (AActor* Actor : FoundTransferBaskets)
 	{
-		if(ABasketSpawner* BasketSpawner = Cast<ABasketSpawner>(Actor))
+		if (ATransferBasketActor* TransferBasket = Cast<ATransferBasketActor>(Actor))
 		{
-			// スポナーにバスケットを生成させる
-			BasketSpawner->SpawnBasket();
+			SpawnNextBasket(TransferBasket);
 		}
 	}
 }
@@ -96,4 +97,32 @@ void APartTimeGameMode::NotifyItemDropped(AItemActor* DroppedItem)
 	bIsGameOver = true;
 	UE_LOG(LogTemp, Log, TEXT("GameOver: %s dropped"), *GetNameSafe(DroppedItem));
 	OnGameOver.Broadcast();
+}
+
+void APartTimeGameMode::NotifyBasketCompleted(ATransferBasketActor* TransferBasket, const FBasketCheckResult& Result)
+{
+	if (bIsGameOver || TransferBasket == nullptr) { return; }
+
+	ABasketActor* CompletedBasket = TransferBasket->SourceBasket;
+	if (!IsValid(CompletedBasket)) { return; }
+
+	const FString CompletedID = CompletedBasket->BasketID;
+	// TODO:採点とかを追加するならここで
+
+	TransferBasket->SetSourceBasket(nullptr);
+	CompletedBasket->Destroy();
+
+	SpawnNextBasket(TransferBasket);
+	OnOrderCompleted.Broadcast(TransferBasket, CompletedID);
+}
+
+void APartTimeGameMode::SpawnNextBasket(ATransferBasketActor* TransferBasket)
+{
+	if (TransferBasket->SourceSpawner == nullptr) { return; }
+
+	ABasketActor* NewBasket = TransferBasket->SourceSpawner->SpawnBasket();
+
+	// nullptrなら順番リストが終わり。ここでゲームクリアを扱える
+
+	TransferBasket->SetSourceBasket(NewBasket);
 }

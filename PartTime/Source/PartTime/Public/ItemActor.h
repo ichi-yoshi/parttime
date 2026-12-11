@@ -29,8 +29,6 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Item")
 	FItemData ItemData;	// データベースから取得したアイテムデータを保持するためのプロパティ
 
-
-
 	// 掴まれているか設定。GrabberComponentが掴む・離すときに呼ぶ
 	void SetHeld(bool bNewHeld) { bIsHeld = bNewHeld; }
 

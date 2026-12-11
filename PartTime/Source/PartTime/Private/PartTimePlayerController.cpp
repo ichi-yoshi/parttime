@@ -167,8 +167,9 @@ void APartTimePlayerController::Look(const FInputActionValue& Value)
 		return;
 	}
 
-	AddYawInput(LookAxis.X);
-	AddPitchInput(LookAxis.Y);
+	// 感度を掛けて、視点を回転させる
+	AddYawInput(LookAxis.X * LookSensitivity);
+	AddPitchInput(LookAxis.Y * LookSensitivity);
 }
 
 void APartTimePlayerController::RotateStarted()
@@ -226,7 +227,8 @@ void APartTimePlayerController::CheckBasket()
 		ATransferBasketActor* Basket = Cast<ATransferBasketActor>(Actor);
 		if (Basket == nullptr) { continue; }
 
-		const FBasketCheckResult Result = Basket->CheckBasketContents();
+		const FString BasketID = Basket->SourceBasket ? Basket->SourceBasket->BasketID : TEXT("None");
+		const FBasketCheckResult Result = Basket->SubmitBasket();
 
 		// 足りない商品IDを文字列に変換する
 		TArray<FString> MissingStrings;
@@ -236,7 +238,6 @@ void APartTimePlayerController::CheckBasket()
 		}
 
 		// かごのID、一致しているか、足りない商品IDのリスト
-		const FString BasketID = Basket->SourceBasket ? Basket->SourceBasket->BasketID : TEXT("None");
 		const FString Message = FString::Printf(TEXT("Basket %s : %s Missing[%s]"),
 			*BasketID,
 			Result.bIsMatch ? TEXT("Match") : TEXT("MissMatch"),

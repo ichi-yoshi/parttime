@@ -22,11 +22,7 @@ public:
 	TSubclassOf<ABasketActor> BasketClass;
 
 	UFUNCTION(BlueprintCallable, Category = "BasketSpawner")
-	void SpawnBasket();
-
-protected:
-	UFUNCTION()
-	void OnCurrentBasketDestroyed(AActor* DestroyedActor);
+	ABasketActor* SpawnBasket();
 
 private:
 	int32 CurrentIndex = 0;
