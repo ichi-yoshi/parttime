@@ -43,6 +43,7 @@ FBasketCheckResult ATransferBasketActor::CheckBasketContents() const
 		if (Item)
 		{
 			CountDiff.FindOrAdd(Item->ItemID)--;
+			Result.ItemDurabilityRatios.Add(Item->GetDurabilityRatio());
 		}
 	}
 

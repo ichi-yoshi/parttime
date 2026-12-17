@@ -9,6 +9,11 @@
 
 class UStaticMeshComponent;
 
+// 耐久値が変わったときの通知用デリゲート
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnItemDurabilityChanged, float, CurrentDurability, float, MaxDurability);
+// 耐久値が0になったとき
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnItemBroken);
+
 UCLASS()
 class PARTTIME_API AItemActor : public AActor
 {
@@ -36,6 +41,26 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Item")
 	bool IsHeld() const { return bIsHeld; }
 
+	// 耐久値が変わったときに呼ばれる
+	UPROPERTY(BlueprintAssignable, Category = "Item|Durability")
+	FOnItemDurabilityChanged OnDurabilityChanged;
+
+	// 耐久値が0になったときに呼ばれる
+	UPROPERTY(BlueprintAssignable, Category = "Item|Durability")
+	FOnItemBroken OnBroken;
+
+	// 現在の耐久値を取得する
+	UFUNCTION(BlueprintPure, Category = "Item|Durability")
+	float GetCurrentDurability() const { return CurrentDurability; }
+
+	// 残り耐久値の割合(0~1)
+	UFUNCTION(BlueprintPure, Category = "Item|Durability")
+	float GetDurabilityRatio() const;
+
+	// 耐久値が0か
+	UFUNCTION(BlueprintPure, Category = "Item|Durability")
+	bool IsBroken() const { return bIsBroken; }
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -57,4 +82,33 @@ private:
 
 	// 床に落ちたことをGameModeに伝える
 	void NotifyDropped();
+	
+	// 現在の耐久値。最大値はDBから
+	UPROPERTY(VisibleAnywhere, Category = "Item|Durability")
+	float CurrentDurability = 0.0f;
+
+	// 耐久値が0になったか
+	bool bIsBroken = false;
+
+	// これ以下の速度での衝突はダメージにしない
+	UPROPERTY(EditAnywhere, Category = "Item|Durability")
+	float DamageThreshold = 160.0f;
+
+	// 閾値を超えた速度1cm/sあたりのダメージ
+	UPROPERTY(EditAnywhere, Category = "Item|Durability")
+	float DamagePerSpeed = 0.5f;
+
+	// ダメージを受けてから次のダメージを受けるまでの秒数。連続ダメージを防ぐ
+	UPROPERTY(EditAnywhere, Category = "Item|Durability")
+	float DamageCooldown = 0.1f;
+
+	// ゲーム開始直後にダメージを受けない秒数。生成直後の衝突を無視するため
+	UPROPERTY(EditAnywhere, Category = "Item|Durability")
+	float DamageGraceSeconds = 1.0f;
+
+	// 最後にダメージを受けた時間
+	float LastDamageTime = -1000.0f;
+
+	// 耐久値を減らして通知する
+	void ApplyImpactDamage(float Damage);
 };

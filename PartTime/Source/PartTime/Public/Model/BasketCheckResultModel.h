@@ -25,4 +25,8 @@ public:
 	// 余分な商品のIDリスト。念のため
 	UPROPERTY(BlueprintReadOnly, Category = "Basket Check")
 	TArray<int32> ExtraItemIDs;
+
+	// かご内の商品の残り耐久値の割合(0~1)。リザルトで使う予定
+	UPROPERTY(BlueprintReadOnly, Category = "Basket Check")
+	TArray<float> ItemDurabilityRatios;
 };
